@@ -1,0 +1,233 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #131414;
+  color: #f6f6f0;
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+  width: min(1050px, 91%);
+  margin: 0 auto 50px;
+}
+header,
+.tools,
+section,
+#list,
+article,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+header {
+  height: 85px;
+}
+b,
+h2 {
+  margin-right: auto;
+}
+b {
+  font: bold 34px system-ui;
+  letter-spacing: -2px;
+}
+i {
+  color: #dbfc62;
+}
+#mode,
+small,
+footer {
+  font: 600 13px monospace;
+  letter-spacing: 1px;
+}
+#mode {
+  color: #e1ff84;
+}
+button,
+select,
+input {
+  font: inherit;
+  border: none;
+  background: #282a29;
+  color: inherit;
+  padding: 13px 19px;
+  border-radius: 14px;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-weight: bold;
+}
+button:hover {
+  background: #484b47;
+  color: white;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+section {
+  background: #dbfa6a;
+  color: #151715;
+  justify-content: space-between;
+  border-radius: 30px;
+  padding: 30px 5%;
+}
+section div {
+  max-width: 500px;
+}
+h1 {
+  font-size: clamp(36px, 5.6vw, 72px);
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  margin: 16px 0 0;
+}
+h2 {
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+section button,
+dialog button {
+  background: #141615;
+  color: white;
+}
+section svg {
+  width: 32%;
+}
+.tools {
+  margin: 18px 0 6px;
+}
+#list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+article {
+  flex-direction: column;
+  align-items: stretch;
+  background: #222424;
+  border-radius: 21px;
+  padding: 24px;
+  gap: 12px;
+}
+article h3 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+article p {
+  color: #bcbdb9;
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+article button,
+article a {
+  font-weight: bold;
+  border-radius: 10px;
+  text-decoration: none;
+  text-align: center;
+  padding: 11px;
+}
+article a {
+  color: #efefef;
+  border: 1px solid #434545;
+}
+article button {
+  background: #e3f5c3;
+  color: #171a14;
+}
+article a:hover {
+  border-color: #dcfd75;
+}
+footer {
+  margin-top: auto;
+  color: #defd78;
+}
+.meter {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  height: 18px;
+}
+em {
+  flex: 1;
+  background: #404344;
+  border-radius: 4px;
+}
+.ready {
+  background: #d3ef72;
+}
+dialog {
+  border: 0;
+  border-radius: 24px;
+  width: min(420px, 93%);
+  padding: 25px;
+}
+dialog::backdrop {
+  background: #000a;
+}
+dialog input,
+select {
+  background: #f0f1ee;
+  width: 100%;
+  margin: 6px 0 19px;
+}
+.close {
+  float: right;
+}
+#error {
+  color: #8b330c;
+}
+#message {
+  margin: 12px 0;
+}
+#rentals > article {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  #list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  .tools input {
+    max-width: 100%;
+  }
+}
+@media (max-width: 610px) {
+  section {
+    position: relative;
+    overflow: hidden;
+    padding: 22px;
+  }
+  section svg {
+    position: absolute;
+    width: 88px;
+    bottom: 8px;
+    right: 5px;
+  }
+  section p {
+    font-size: 15px;
+    padding-bottom: 14px;
+  }
+  section button {
+    font-size: 14px;
+    padding: 14px 11px;
+  }
+  #list {
+    grid-template-columns: 1fr;
+  }
+  h2 {
+    font-size: 24px;
+    margin: 12px auto 4px 0;
+  }
+  .tools {
+    gap: 12px;
+  }
+  .tools input {
+    order: 3;
+    width: 100%;
+  }
+}

@@ -13,6 +13,8 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * gRPC-контроллер для работы со станциями (поиск ближайших, просмотр слотов).
@@ -34,9 +36,14 @@ public class StationGrpcService extends StationServiceGrpc.StationServiceImplBas
         try {
             List<Station> stations;
             
-            // 1. Проверяем, передан ли радиус и координаты
-            if (request.getRadiusMeters() > 0 && request.getLatitude() != 0 && request.getLongitude() != 0) {
-                // Ищем станции в заданном радиусе (радиус переводим из метров в градусы/километры для SQL)
+            if (request.getRadiusMeters() < 0
+                    || !Double.isFinite(request.getLatitude()) || Math.abs(request.getLatitude()) > 90
+                    || !Double.isFinite(request.getLongitude()) || Math.abs(request.getLongitude()) > 180) {
+                responseObserver.onError(io.grpc.Status.INVALID_ARGUMENT
+                        .withDescription("Invalid coordinates or radius").asRuntimeException());
+                return;
+            }
+            if (request.getRadiusMeters() > 0) {
                 stations = stationRepository.findNearbyStations(
                         request.getLatitude(),
                         request.getLongitude(),
@@ -47,11 +54,14 @@ public class StationGrpcService extends StationServiceGrpc.StationServiceImplBas
                 stations = stationRepository.findAll();
             }
 
-            // 2. Вручную мапим список станций из БД в gRPC ответ
+            // One batch for the entire list, including stations with no devices.
+            List<UUID> ids = stations.stream().map(Station::getId).toList();
+            Map<UUID, List<Powerbank>> inventory = ids.isEmpty() ? Map.of()
+                    : powerbankRepository.findByStationIdIn(ids).stream()
+                            .collect(Collectors.groupingBy(Powerbank::getStationId));
             GetStationsResponse.Builder responseBuilder = GetStationsResponse.newBuilder();
             for (Station station : stations) {
-                StationResponse stationResponse = mapToProto(station);
-                responseBuilder.addStations(stationResponse);
+                responseBuilder.addStations(mapToProto(station, inventory.getOrDefault(station.getId(), List.of())));
             }
 
             responseObserver.onNext(responseBuilder.build());
@@ -59,7 +69,7 @@ public class StationGrpcService extends StationServiceGrpc.StationServiceImplBas
         } catch (Exception e) {
             log.error("Ошибка при получении списка станций", e);
             responseObserver.onError(io.grpc.Status.INTERNAL
-                    .withDescription("Внутренняя ошибка сервера: " + e.getMessage())
+                    .withDescription("Внутренняя ошибка сервера")
                     .asRuntimeException());
         }
     }
@@ -75,7 +85,7 @@ public class StationGrpcService extends StationServiceGrpc.StationServiceImplBas
                     .orElseThrow(() -> new IllegalArgumentException("Станция не найдена"));
 
             // 2. Конвертируем и отправляем
-            responseObserver.onNext(mapToProto(station));
+            responseObserver.onNext(mapToProto(station, powerbankRepository.findByStationId(station.getId())));
             responseObserver.onCompleted();
         } catch (Exception e) {
             log.error("Ошибка при получении данных станции", e);
@@ -88,11 +98,7 @@ public class StationGrpcService extends StationServiceGrpc.StationServiceImplBas
     /**
      * Ручной маппер Станции из БД в gRPC формат (KISS).
      */
-    private StationResponse mapToProto(Station station) {
-        // DECISIONS: Делаем отдельный запрос в БД для получения повербанков этой станции.
-        // Это лучше, чем использовать @OneToMany(fetch = EAGER), потому что мы сами контролируем, когда нам нужны связанные данные.
-        List<Powerbank> powerbanks = powerbankRepository.findByStationId(station.getId());
-
+    private StationResponse mapToProto(Station station, List<Powerbank> powerbanks) {
         int availableSlotsCount = 0;
         List<SlotInfo> slotInfos = new ArrayList<>();
 
